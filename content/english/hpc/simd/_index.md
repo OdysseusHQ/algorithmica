@@ -39,7 +39,7 @@ These extensions are relatively new, and their support in CPUs has been implemen
 
 In particular, AVX2 has instructions for working with 256-bit registers, while by default, GCC assumes that nothing past the 128-bit SSE2 is enabled. Hence, after telling the optimizer that it can use instructions that add 8 integers at once instead of 4, the performance was increased twofold.
 
-[^avx512]: Starting with AVX512, backward compatibility is no longer maintained: there are many different "flavors" tailored to specific needs such as data compression, encryption, or machine learning.
+[^avx512]: Starting with AVX512, backward compatibility is no longer maintained: there are many different "flavors" tailored to specific needs such as data compression, encryption, or machine learning, and support still varies by product line — AMD's Zen 4/Zen 5 and Intel's server Xeons implement AVX-512, Intel's consumer Arrow Lake line does not (it stops at AVX2). Newer extensions also add matrix operations (Intel AMX, Arm SME) that go beyond classic element-wise SIMD.
 
 ![](img/intel-extensions.webp)
 

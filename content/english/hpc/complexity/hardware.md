@@ -48,9 +48,9 @@ Since the per-unit manufacturing cost is a function of area, and the exploitatio
 
 Due to the trade-offs between energy and performance you can make during the design, the fidelity of the fabrication process itself, such as "180nm" or "65nm," directly translating to the density of transistors, became the trademark for CPU efficiency[^fidelity].
 
-[^fidelity]: At some point, when Moore's law started to slow down, chip makers stopped delineating their chips by the size of their components — and it is now more like a marketing term. [A special committee](https://en.wikipedia.org/wiki/International_Technology_Roadmap_for_Semiconductors) has a meeting every two years where they take the previous node name, divide it by the square root of two, round to the nearest integer, declare the result to be the new node name, and then drink lots of wine. The "nm" doesn't mean nanometer anymore.
+[^fidelity]: As Moore's law started to slow down, chip makers stopped delineating their chips by the size of their components — node names such as TSMC's "3nm" or "2nm", or Intel's "18A", are now generation labels, not measurements of any single physical feature. The "nm" doesn't mean nanometer anymore.
 
-Throughout most of the computing history, optical shrinking was the main driving force behind performance improvements. Gordon Moore, the former CEO of Intel, predicted in 1975 that the transistor count in microprocessors will double every two years. His prediction held to this day and became known as *Moore's law*.
+Throughout most of computing history, optical shrinking was the main driving force behind performance improvements. Gordon Moore, the former CEO of Intel, predicted in 1975 that the transistor count in microprocessors will double every two years. Transistor counts per package have indeed kept rising — a late-2026 flagship desktop CPU package contains on the order of $10^{10}$ transistors, and a data-center AI GPU such as NVIDIA's Blackwell B200 contains $2 \cdot 10^{11}$ in two linked dies — but since the end of Dennard scaling this has been achieved less by shrinking a single die every two years and more by using several chiplets, stacking memory on top of (or underneath) logic, and accepting slower density gains per generation. This observation became known as *Moore's law*.
 
 ![](../img/dennard.ppm)
 
@@ -76,45 +76,42 @@ Leakage: interfering magnetic fields make electrons move in the directions they 
 
 -->
 
-### Modern Computing
+### Modern Computing (as of late 2026)
 
-Dennard scaling has ended, but Moore's law is not dead yet.
+Dennard scaling has ended, but Moore's law is not dead yet — it has just changed its meaning from "the same chip, twice as dense every two years" to "more transistors per package, assembled from multiple dies".
 
-Clock rates plateaued, but the transistor count is still increasing, allowing for the creation of new, *parallel* hardware. Instead of chasing faster cycles, CPU designs started to focus on getting more useful things done in a single cycle. Instead of getting smaller, transistors have been changing shape.
+Clock rates plateaued around 5–6 GHz for short desktop boost bursts (and considerably less under sustained all-core load), but the transistor count kept increasing, allowing for the creation of new, *parallel* hardware. Instead of chasing faster cycles, designs focus on getting more useful things done in a single cycle and on spending transistors on specialized units. Instead of getting smaller, transistors have been changing shape (FinFET, then gate-all-around devices), and the "chip" itself has stopped being a single piece of silicon.
 
-This resulted in increasingly complex architectures capable of doing dozens, hundreds, or even thousands of different things every cycle.
+This resulted in increasingly heterogeneous architectures in which one package can contain CPU cores of two different kinds, a GPU, a neural-network accelerator (NPU), and several chiplets connected by fast on-package interconnects. A single socket does dozens of different things every cycle; a GPU or AI accelerator does the same operation on millions of data items at once.
 
-![Die shot of a Zen CPU core by AMD (~1,400,000,000 transistors)](../img/die-shot.jpg)
+![Die shot of an early Zen CPU core by AMD (~1,400,000,000 transistors — current cores have several times more)](../img/die-shot.jpg)
 
-Here are some core approaches making use of more available transistors that are driving recent computer designs:
+Here are some core approaches making use of more available transistors that are driving computer designs in the mid-2020s:
 
 - Overlapping the execution of instructions so that different parts of the CPU are kept busy (pipelining);
 - Executing operations without necessarily waiting for the previous ones to complete (speculative and out-of-order execution);
-- Adding multiple execution units to process independent operations simultaneously (superscalar processors);
-- Increasing the machine word size, to the point of adding instructions capable of executing the same operation on a block of 128, 256, or 512 bits of data split into groups ([SIMD](/hpc/simd/));
-- Adding [layers of cache](/hpc/cpu-cache/) on the chip to speed up [RAM and external memory](/hpc/external-memory/) access time (memory doesn't quite follow the laws of silicon scaling);
+- Adding multiple execution units to process independent operations simultaneously (superscalar processors; current desktop cores dispatch up to about 8 instructions per cycle);
+- Increasing the machine word size, to the point of adding instructions capable of executing the same operation on a block of 128, 256, or 512 bits of data split into groups ([SIMD](/hpc/simd/)). Support is now split: AMD's desktop Zen 5 executes AVX-512 over a full 512-bit datapath, Intel server Xeons also offer AVX-512 (and matrix units), while Intel's consumer Arrow Lake line dropped AVX-512 and stops at AVX2;
+- Adding [layers of cache](/hpc/cpu-cache/) on the chip to speed up [RAM and external memory](/hpc/external-memory/) access time (memory doesn't quite follow the laws of silicon scaling). This now includes cache stacked in 3D: AMD's 2nd-generation 3D V-Cache places an extra cache die *underneath* the cores, giving e.g. the 8-core Ryzen 7 9800X3D 96 MB of L3 cache and the 16-core Ryzen 9 9950X3D 128 MB in total;
+- Splitting a processor into multiple *chiplets* (core dies plus a separate I/O die) and connecting them inside the package, instead of one monolithic die — e.g. a Ryzen 9 9950X is two 8.3-billion-transistor Zen 5 core dies plus an I/O die, while an NVIDIA Blackwell GPU is two reticle-limit dies linked at 10 TB/s and sold as one GPU with 208 billion transistors;
 - Adding multiple identical cores on a chip (parallel computing, GPUs);
+- Mixing core types in one package: performance cores for bursts and many smaller efficiency cores for throughput (Intel Arrow Lake: 8P + 16E cores; Apple M-series), plus dedicated matrix/AI engines (tensor cores, TPUs, NPUs) that trade general-purpose flexibility for orders of magnitude more low-precision arithmetic;
 - Using multiple chips in a motherboard and multiple cheaper computers in a data center (distributed computing);
-- Using custom hardware to solve a specific problem with better chip utilization (ASICs, FPGAs).
+- Using custom hardware to solve a specific problem with better chip utilization (ASICs, FPGAs, and AI accelerators such as Google's Ironwood TPUs or NVIDIA's Blackwell GPUs with HBM3e memory at up to 8 TB/s per GPU).
 
-For modern computers, the "[let's count all operations](../)" approach for predicting algorithm performance isn't just slightly wrong but is off by several orders of magnitude. This calls for new computation models and other ways of assessing algorithm performance.
+For scale: the current shipping desktop generation (AMD Ryzen 9000 "Zen 5" and Intel Core Ultra 200S "Arrow Lake", 2024–2026) tops out at 16–24 cores at up to 5.5–5.7 GHz boost, with DDR5 and PCIe 5.0; AMD's 2026 server line (EPYC 9006 "Venice", Zen 6) reaches 256 cores per socket with 16 DDR5/MRDIMM channels. The next desktop generations (Zen 6 Ryzen, Intel Nova Lake) were announced for 2027, so Zen 5/Arrow Lake remain the current desktop hardware as of late 2026.
 
-<!--
+For modern computers, the "[let's count all operations](../)" approach for predicting algorithm performance isn't just slightly wrong but is off by several orders of magnitude. This calls for new computation models and other ways of assessing algorithm performance. Order-of-magnitude peak throughputs in late 2026 illustrate the spread (note that the precisions differ per row — low-precision marketing numbers, especially sparse ones, are not comparable to FP64 numbers):
 
-Pointer jumping and processing in most scripting languages: $10^7$
-Branchy operations in native languages: $10^8$
-Branchless scalar processing in native languages: $10^9$
-Bandwidth-bound or complex SIMD applications: $10^{10}$
-Linear algebra, single core: $10^{11}$
-Typical desktop CPU: $10^{12}$
-Typical mobile phone GPU: $10^{12}$
-Typical integrated graphics card: $2 \cdot 10^{12}$
-High-end gaming setups: $10^{13}$
-Deep learning hardware: $10^{14}$
-Deep learning full rigs: $10^{15}$
-Being considered a supercomputer: $10^{16}$
-Setups used to train LM neural networks: $5 \cdot 10^{17}$
-Fugaku (#1): $2 \cdot 10^{18}$
-Folding@home: $3 \cdot 10^{18}$
-
--->
+| Workload | Peak throughput |
+|:---------|----------------:|
+| Pointer chasing in scripting languages | $10^7$ per second |
+| Branchy scalar code in native languages | $10^8$ |
+| Branchless scalar code, single core | $10^9$–$10^{10}$ |
+| Single-core SIMD (FP32, AVX-512) | $\sim 10^{11}$ |
+| Desktop CPU, all cores (FP32 vector) | $\sim 10^{12}$ |
+| Phone/laptop GPU (FP32) | $\sim 10^{12}$ |
+| High-end discrete GPU (FP32, e.g. RTX 5090) | $\sim 10^{14}$ |
+| AI accelerator, one GPU (FP8 tensor, dense) | $\sim 10^{15}$ |
+| "#1 supercomputer" (FP64, HPL): El Capitan, Nov 2025 | $1.8 \cdot 10^{18}$ |
+| AI superpod (FP8, e.g. 9,216-chip TPU Ironwood pod) | $\sim 10^{19}$ |

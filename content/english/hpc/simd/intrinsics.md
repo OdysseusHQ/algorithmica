@@ -47,7 +47,7 @@ In all further code examples, assume that they begin with these lines:
 using namespace std;
 ```
 
-We will focus on AVX2 and the previous SIMD extensions in this chapter, which should be available on 95% of all desktop and server computers, although the general principles transfer on AVX512, Arm Neon, and other SIMD architectures just as well.
+We will focus on AVX2 and the previous SIMD extensions in this chapter, which are available on essentially all x86-64 desktop and server computers sold today, although the general principles transfer to AVX512, Arm Neon/SVE2, and other SIMD architectures just as well. Note that AVX512 support is now split by vendor and product line: AMD (Zen 4, and Zen 5 with a full 512-bit datapath on desktop) and Intel's server Xeons offer it, while Intel's consumer Arrow Lake CPUs do not — always check `flags` in `/proc/cpuinfo` (or use runtime dispatch) instead of assuming.
 
 ### SIMD Registers
 

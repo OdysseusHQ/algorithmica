@@ -21,7 +21,7 @@ loop:
     jne	 loop
 ````
 
-Here is its analysis with `llvm-mca` for the Skylake microarchitecture:
+Here is its analysis with `llvm-mca` for the Skylake microarchitecture (still a supported example target; pass `-mcpu=znver5` or your own CPU for current cores):
 
 ```yaml
 Iterations:        100

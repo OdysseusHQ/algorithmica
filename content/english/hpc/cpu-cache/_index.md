@@ -18,7 +18,7 @@ At this level, we can no longer simply ignore either all arithmetic or memory op
 
 ### Experimental Setup
 
-As before, I will be running all experiments on Ryzen 7 4700U, which is a "Zen 2" CPU with the following main cache-related specs:
+Most measurements in this book were originally taken on a Ryzen 7 4700U, which is a "Zen 2" CPU with the following main cache-related specs:
 
 - 8 physical cores (without hyper-threading) clocked at 2GHz (and 4.1GHz in boost mode — [which we disable](/hpc/profiling/noise));
 - 256K of 8-way set associative L1 data cache or 32K per core;
@@ -26,7 +26,18 @@ As before, I will be running all experiments on Ryzen 7 4700U, which is a "Zen 2
 - 8M of 16-way set associative L3 cache, [shared](sharing) between 8 cores;
 - 16GB (2x8G) of DDR4 RAM @ 2667MHz.
 
-You can compare it with your own hardware by running `dmidecode -t cache` or `lshw -class memory` on Linux or by installing [CPU-Z](https://en.wikipedia.org/wiki/CPU-Z) on Windows. You can also find additional details about the CPU on [WikiChip](https://en.wikichip.org/wiki/amd/ryzen_7/4700u) and [7-CPU](https://www.7-cpu.com/cpu/Zen2.html). Not all conclusions will generalize to every CPU platform in existence.
+Those absolute numbers (at a fixed 2GHz) are a historical baseline: the *ratios* and lessons transfer, but a current desktop CPU is substantially faster and has larger caches. For comparison, an 8-core Zen 5 part such as the Ryzen 7 9700X (2024, still the current Zen generation on desktop in late 2026) has:
+
+- 8 physical cores with SMT (16 threads), 3.8GHz base and up to 5.5GHz boost;
+- 48K of 12-way set associative L1 data cache per core (plus 32K of L1 instruction cache);
+- 1M of 16-way set associative L2 cache per core;
+- 32M of 16-way set associative L3 cache, [shared](sharing) between 8 cores (96M on the 9800X3D with 3D V-Cache);
+- DDR5 RAM @ 5600MT/s (dual channel, ~90GB/s peak); PCIe 5.0 storage;
+- full-width AVX-512 support (the 4700U had AVX2 only).
+
+Intel's current desktop line (Core Ultra 200S "Arrow Lake") is a different design point — 8 performance cores + 16 efficiency cores, 3MB of L2 per performance core, 36M of shared L3, DDR5-6400 — which is why this book keeps returning to *measuring your own machine* rather than trusting any single spec sheet.
+
+You can compare it with your own hardware by running `dmidecode -t cache` or `lshw -class memory` on Linux or by installing [CPU-Z](https://en.wikipedia.org/wiki/CPU-Z) on Windows. You can also find additional details about the CPUs on [WikiChip](https://en.wikichip.org/wiki/amd/ryzen_7/4700u), [7-CPU](https://www.7-cpu.com/cpu/Zen2.html), and AMD's [Ryzen 7 9700X](https://www.amd.com/en/products/processors/desktops/ryzen/9000-series/amd-ryzen-7-9700x.html) and Intel's [Core Ultra 9 285K](https://www.intel.com/content/www/us/en/products/sku/241060/intel-core-ultra-9-processor-285k-36m-cache-up-to-5-70-ghz/specifications.html) pages. Not all conclusions will generalize to every CPU platform in existence.
 
 <!--
 
@@ -50,14 +61,14 @@ The last few points may be a bit hand-wavy, but don't worry: they will become cl
 
 ## Summary and Lessons Learned
 
-Excluding TLB, our experiments suggest the following:
+Excluding TLB, our experiments on the original Zen 2 setup suggest the following (a current Zen 5 desktop part roughly doubles the L1/L3 sizes and RAM bandwidth, and ~2.5x the clock, while latencies in cycles stay in the same ballpark):
 
-| Type | Size | Latency | Bandwidth |
-|:-----|:-----|---------|-----------|
-| L1   | 32K  | 2ns     | $\infty$  |
-| L2   | 512K | 10ns    | 50G/s     |
-| L3   | 4M   | 50ns    | 35G/s     |
-| RAM  | GB   | 100ns   | 8G/s      |
+| Type | Size (Zen 2) | Latency | Bandwidth |
+|:-----|--------------|---------|-----------|
+| L1   | 32K          | 2ns     | $\infty$  |
+| L2   | 512K         | 10ns    | 50G/s     |
+| L3   | 4M           | 50ns    | 35G/s     |
+| RAM  | GB           | 100ns   | 8G/s      |
 
 There are more thorough [measurements for Zen 2](https://www.7-cpu.com/cpu/Zen2.html).
 

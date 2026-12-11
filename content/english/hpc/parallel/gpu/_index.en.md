@@ -29,7 +29,7 @@ One solid one: the speed of light. You at least need the time for electromagneti
 
 Some of them have
 
-The default free GPUs available on Google Colab are [rather powerfull](https://www.nvidia.com/content/dam/en-zz/Solutions/Data-Center/tesla-t4/t4-tensor-core-datasheet-951643.pdf). Author has no idea why Google does this, but this is awesome.
+The default free GPUs available on Google Colab have historically been [rather powerful](https://www.nvidia.com/content/dam/en-zz/Solutions/Data-Center/tesla-t4/t4-tensor-core-datasheet-951643.pdf) data-center cards (Tesla T4, and in recent years also L4-class and occasionally larger GPUs depending on availability). Author has no idea why Google does this, but this is awesome.
 
 ## Why multiprocessing?
 
@@ -167,7 +167,7 @@ There is also `drv.InOut` function, which makes it available for both reading an
 
 Most of the operations here are memory operations, so measuring performance here is useless. Don't worry, we will get to more complex examples soon enough.
 
-GPUs have very specific operations. However, in case of NVIDIA GPUs managing it is quite simple: the cards have *compute capabilities* (1.0, 1.1, 1.2, 1.3, 2.0, etc.) and all features added at capability $x$ is also available at later versions. These can be checked at run time or compile time.
+GPUs have very specific operations. However, in case of NVIDIA GPUs managing it is quite simple: the cards have *compute capabilities* (e.g. 7.0 Volta, 8.x Ampere, 9.0 Hopper, 10.x Blackwell data-center, 12.x Blackwell consumer/RTX 50) and all features added at capability $x$ are also available at later versions within the same family. These can be checked at run time or compile time.
 
 You can check differences in this Wikipedia article: https://en.wikipedia.org/wiki/CUDA#Version_features_and_specifications
 
@@ -420,9 +420,9 @@ Now, a lot of value comes from cryptocurrency and deep learning. The latter reli
 
 First, they introduced "multiply-accumulate" operation (e.g., `x += y * z`) per 1 GPU clock cycle.
 
-Google uses Tensor Processing Units. Nobody really knows how they work (proprietary hardware that they rent, not sell).
+Google uses Tensor Processing Units (TPUs) — proprietary hardware that they rent, not sell, although the headline specs are public: the current Ironwood generation (TPU7x) does 4,614 FP8 TFLOPS per chip with 192 GiB of HBM at 7.38 TB/s.
 
-Each tensor core perform operations on small matrices with size 4x4. Each tensor core can perform 1 matrix multiply-accumulate operation per 1 GPU clock. It multiplies two fp16 matrices 4x4 and adds the multiplication product fp32 matrix (size: 4x4) to accumulator (that is also fp32 4x4 matrix).
+Each tensor core performs operations on small matrices (4x4 in the original Volta design; larger tiles and more precisions since then). Each tensor core can perform a matrix multiply-accumulate operation per GPU clock. Originally it multiplied two fp16 matrices 4x4 and added the product into an fp32 accumulator; current Blackwell tensor cores additionally accept FP8 and FP4 inputs (with FP32 accumulation) and reach petaFLOPS-scale rates per GPU — e.g. a data-center B200 is rated at 5 FP8 PFLOPS dense (10 sparse) with 180 GB of HBM3e at up to 8 TB/s, and a single RTX 5090 does ~105 FP32 TFLOPS plus 838 dense FP8 tensor TFLOPS.
 
 This is a lot of work per 
 

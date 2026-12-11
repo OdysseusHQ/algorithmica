@@ -13,7 +13,7 @@ But there are other types of parallelism, already existing inside a CPU core, th
 
 This technique only applies 
 
-Parallel hardware is now everywhere. When you opened this page in your browser, it was retrieved by a 50-core server CPU, then parsed by an 8-core desktop CPU, and then rendered by a 400-core GPU. Not all cores were involved with serving you this page at all times — they might have been doing something else.
+Parallel hardware is now everywhere. When you opened this page in your browser, it was retrieved by a server CPU with well over a hundred cores, then parsed by a 16-core desktop CPU, and then rendered by a GPU with tens of thousands of shader cores (e.g. ~22,000 on an RTX 5090). Not all cores were involved with serving you this page at all times — they might have been doing something else.
 
 Parallelism helps in reducing *latency*. It is important, but for now, our main concern is not *scalability*, but *efficiency* of algorithms.
 

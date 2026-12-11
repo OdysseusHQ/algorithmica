@@ -20,7 +20,7 @@ In this case study, we will design and implement several algorithms for matrix m
 
 We start with the naive "for-for-for" algorithm and incrementally improve it, eventually arriving at a version that is 50 times faster and matches the performance of BLAS libraries while being under 40 lines of C.
 
-All implementations are compiled with GCC 13 and run on a [Zen 2](https://en.wikichip.org/wiki/amd/microarchitectures/zen_2) CPU clocked at 2GHz.
+All implementations were compiled with GCC 13 and run on a [Zen 2](https://en.wikichip.org/wiki/amd/microarchitectures/zen_2) CPU clocked at 2GHz (the book's original measurement platform — see [Experimental Setup](/hpc/cpu-cache/) for how a current Zen 5 CPU compares; the relative speedups, not the absolute GFLOPS, are what transfers).
 
 ## Baseline
 
@@ -409,6 +409,8 @@ We are actually not that far from the theoretical performance limit — which ca
 $$
 \underbrace{8}_{SIMD} \cdot \underbrace{2}_{thr.} \cdot \underbrace{2 \cdot 10^9}_{cycles/sec} = 32 \; GFLOPS \;\; (3.2 \cdot 10^{10})
 $$
+
+(On a current Zen 5 core the same calculation — AVX-512 width of 16 floats instead of 8, at ~5GHz instead of 2GHz — gives roughly five times more per core, before counting multiple cores.)
 
 It is more representative to compare against some practical library, such as [OpenBLAS](https://www.openblas.net/). The laziest way to do it is to simply [invoke matrix multiplication from NumPy](/hpc/complexity/languages/#blas). There may be some minor overhead due to Python, but it ends up reaching 80% of the theoretical limit, which seems plausible (a 20% overhead is okay: matrix multiplication is not the only thing that CPUs are made for).
 

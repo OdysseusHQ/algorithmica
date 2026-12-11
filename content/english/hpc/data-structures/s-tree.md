@@ -27,7 +27,7 @@ The last two approaches use SIMD, which technically disqualifies it from being b
 
 -->
 
-To the best of my knowledge, this is a significant improvement over the existing [approaches](http://kaldewey.com/pubs/FAST__SIGMOD10.pdf). As before, we are using Clang 10 targeting a Zen 2 CPU, but the performance improvements should approximately transfer to most other platforms, including Arm-based chips. Use [this single-source benchmark](https://github.com/sslotin/amh-code/blob/main/binsearch/standalone.cc) of the final implementation if you want to test it on your machine.
+To the best of my knowledge, this is a significant improvement over the existing [approaches](http://kaldewey.com/pubs/FAST__SIGMOD10.pdf). As before, these measurements use Clang 10 targeting a Zen 2 CPU (the book's original platform — see [Experimental Setup](/hpc/cpu-cache/) for a current Zen 5 comparison), but the performance improvements should approximately transfer to most other platforms, including Arm-based chips. Use [this single-source benchmark](https://github.com/sslotin/amh-code/blob/main/binsearch/standalone.cc) of the final implementation if you want to test it on your machine.
 
 This is a long article, and since it also serves as a [textbook](/hpc/) case study, we will improve the algorithm incrementally for pedagogical goals. If you are already an expert and feel comfortable reading [intrinsic](/hpc/simd/intrinsics)-heavy code with little to no context, you can jump straight to the [final implementation](#implicit-b-tree-1).
 

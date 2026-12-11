@@ -17,22 +17,22 @@ From this perspective, each type of memory has a few important characteristics:
 - *bandwidth*, which may be higher than just the block size times latency, meaning that I/O operations can "overlap";
 - *cost* in the amortized sense, including the price for the chip, its energy requirements, maintenance, and so on.
 
-Here is an approximate comparison table for commodity hardware in 2021:
+Here is an approximate comparison table for commodity hardware in late 2026 (per-core figures for caches; bandwidths are peak/theoretical, real programs achieve less):
 
-| Type | $M$      | $B$ | Latency | Bandwidth | $/GB/mo[^pricing] |
-|:-----|:---------|-----|---------|-----------|:------------------|
-| L1   | 10K      | 64B | 2ns     | 80G/s     | -                 |
-| L2   | 100K     | 64B | 5ns     | 40G/s     | -                 |
-| L3   | 1M/core  | 64B | 20ns    | 20G/s     | -                 |
-| RAM  | GBs      | 64B | 100ns   | 10G/s     | 1.5               |
-| SSD  | TBs      | 4K  | 0.1ms   | 5G/s      | 0.17              |
-| HDD  | TBs      | -   | 10ms    | 1G/s      | 0.04              |
-| S3   | $\infty$ | -   | 150ms   | $\infty$  | 0.02[^S3]         |
+| Type | $M$             | $B$ | Latency       | Bandwidth                  | Relative cost |
+|:-----|:----------------|-----|---------------|----------------------------|---------------|
+| L1   | 10K–100K        | 64B[^line] | ~1ns (3–5 cycles) | $10^2$G/s per core | - |
+| L2   | 0.5M–3M/core    | 64B[^line] | ~3–5ns        | $10^2$G/s per core | - |
+| L3   | 4M/core typical, up to ~100M stacked | 64B[^line] | ~10–20ns | $10^2$G/s shared | - |
+| RAM (DDR5) | GBs desktop, TBs server | 64B[^line] | ~100ns | ~90G/s desktop (2 channels), $10^2$–$10^3$G/s server (12–16 channels) | $$$ |
+| SSD (NVMe, PCIe 5.0) | TBs, up to tens of TB | 4K | ~10–100µs | ~14G/s sequential | $$ |
+| HDD  | TBs             | -   | ~5–10ms       | ~0.25G/s sequential | $ |
+| S3   | $\infty$        | -   | 10–100ms      | network-bound[^S3] | $ |
 
-In reality, there are many specifics about each type of memory, which we will now go through.
-
-[^pricing]: Pricing information is taken from the [Google Cloud Platform](https://cloud.google.com/products/calculator?skip_cache=true).
+[^line]: 64 bytes on x86 and most Arm servers; Apple silicon uses 128-byte cache lines.
 [^S3]: Cloud storage typically has [multiple tiers](https://aws.amazon.com/s3/storage-classes/), becoming progressively cheaper if you access the data less frequently.
+
+In reality, there are many specifics about each type of memory, which we will now go through. Two things stand out compared to a few years ago: cache sizes have grown (a current Zen 5 desktop core has a 48K L1 data cache, 1M of private L2 and 32M of L3 shared per 8-core chiplet — up to 128M of L3 with 3D V-Cache), and bandwidth has grown much faster than latency, especially for storage (PCIe 5.0 NVMe drives sustain ~14 GB/s sequential reads) and for accelerator memory (HBM3e on a data-center GPU delivers up to 8 TB/s — a level of the hierarchy that exists mainly on GPUs/TPUs, between cache and host RAM).
 
 ### Volatile Memory
 
@@ -40,11 +40,11 @@ Everything up to the RAM level is called *volatile memory* because it does not p
 
 From fastest to slowest:
 
-- **CPU registers**, which are the zero-time access data cells CPU uses to store all its intermediate values, can also be thought of as a memory type. There is only a limited number of them (e.g., just 16 "general purpose" ones), and in some cases, you may want to use all of them for performance reasons.
-- **CPU caches.** Modern CPUs have multiple layers of cache (L1, L2, often L3, and rarely even L4). The lowest layer is shared between cores and is usually scaled with their number (e.g., a 10-core CPU should have around 10M of L3 cache).
-- **Random access memory,** which is the first scalable type of memory: nowadays you can rent machines with half a terabyte of RAM on the public clouds. This is the one where most of your working data is supposed to be stored.
+- **CPU registers**, which are the zero-time access data cells CPU uses to store all its intermediate values, can also be thought of as a memory type. There is only a limited number of them (16 "general purpose" ones on x86-64, 31 on AArch64), and in some cases, you may want to use all of them for performance reasons.
+- **CPU caches.** Modern CPUs have multiple layers of cache (L1, L2, often L3, and rarely even L4). The lowest layer is shared between cores and is usually scaled with their number (e.g., a current 8-core desktop chiplet has around 32M of L3 cache, and models with stacked 3D V-Cache reach ~100M).
+- **Random access memory,** which is the first scalable type of memory: nowadays you can rent machines with several terabytes of RAM on the public clouds. This is the one where most of your working data is supposed to be stored.
 
-The CPU cache system has an important concept of a *cache line*, which is the basic unit of data transfer between the CPU and the RAM. The size of a cache line is 64 bytes on most architectures, meaning that all main memory is divided into blocks of 64 bytes, and whenever you request (read or write) a single byte, you are also fetching all its 63 cache line neighbors whether your want them or not.
+The CPU cache system has an important concept of a *cache line*, which is the basic unit of data transfer between the CPU and the RAM. The size of a cache line is 64 bytes on most architectures (128 bytes on Apple silicon), meaning that all main memory is divided into blocks of that size, and whenever you request (read or write) a single byte, you are also fetching all its cache line neighbors whether your want them or not.
 
 Caching on the CPU level happens automatically based on the last access times of cache lines. When accessed, the contents of a cache line are emplaced onto the lowest cache layer and then gradually evicted to higher levels unless accessed again in time. The programmer can't control this process explicitly, but it is worthwhile to study how it works in detail, which we will do [in the next chapter](/hpc/cpu-cache).
 
@@ -64,7 +64,7 @@ While the data cells in CPU caches and the RAM only gently store just a few elec
 
 There are many ways to store data in a persistent way, but these are the main ones from a programmer's perspective:
 
-- **Solid state drives.** These have relatively low latency on the order of 0.1ms ($10^5$ ns), but they also have a high cost, amplified by the fact that they have limited lifespans as each cell can only be written to a limited number of times. This is what mobile devices and most laptops use because they are compact and have no moving parts.
+- **Solid state drives.** These have relatively low latency on the order of tens of microseconds ($10^4$–$10^5$ ns; PCIe 5.0 NVMe drives additionally sustain ~14 GB/s of sequential reads), but they also have a higher cost per byte than spinning disks, amplified by the fact that they have limited lifespans as each cell can only be written to a limited number of times. This is what mobile devices and most laptops use because they are compact and have no moving parts.
 - **Hard disk drives** are unusual because they are actually [rotating physical disks](https://www.youtube.com/watch?v=3owqvmMf6No&feature=emb_title) with a read/write head attached to them. To read a memory location, you need to wait until the disk rotates to the right position and then very precisely move the head to it. This results in some very weird access patterns where reading one byte randomly may take the same time as reading the next 1MB of data — which is usually on the order of milliseconds. Since this is the only part of a computer, except for the cooling system, that has mechanically moving parts, hard disks break quite often (with the average lifespan of ~3 years for a data center HDD).
 - **Network-attached storage**, which is the practice of using other networked devices to store data on them. There are two distinctive types. The first one is the Network File System (NFS), which is a protocol for mounting the file system of another computer over the network. The other is API-based distributed storage systems, most famously [Amazon S3](https://aws.amazon.com/s3/), that are backed by a fleet of storage-optimized machines of a public cloud, typically using cheap HDDs or some [more exotic](https://aws.amazon.com/storagegateway/vtl/) storage types internally. While NFS can sometimes work even faster than HDD if it is located in the same data center, object storage in the public cloud usually has latencies of 50-100ms. They are typically highly distributed and replicated for better availability.
 

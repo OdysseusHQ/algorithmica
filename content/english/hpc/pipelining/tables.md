@@ -14,7 +14,7 @@ In this context, it makes sense to use two different "[costs](/hpc/complexity)" 
 
 <!-- alternative throughput definitions, maybe in scheduling? -->
 
-You can get latency and throughput numbers for a specific architecture from special documents called [instruction tables](https://www.agner.org/optimize/instruction_tables.pdf). Here are some sample values for my Zen 2 (all specified for 32-bit operands, if there is any difference):
+You can get latency and throughput numbers for a specific architecture from special documents called [instruction tables](https://www.agner.org/optimize/instruction_tables.pdf). Here are some sample values for Zen 2, the CPU used for the original measurements in this book (all specified for 32-bit operands, if there is any difference); consult the current tables for Zen 5, Arrow Lake, or your own CPU — most scalar latencies are similar, but vector widths and throughputs differ:
 
 | Instruction | Latency | RThroughput |
 |-------------|---------|:------------|

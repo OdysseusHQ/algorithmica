@@ -179,8 +179,9 @@ Clock rates have plateaued, but we still have more transistors to use:
 - **Caching:** adding layers of faster memory on the chip to speed up RAM access
 - **SIMD:** adding instructions that handle a block of 128, 256, or 512 bits of data
 - **Parallel computing:** adding multiple identinal cores on a chip
+- **Chiplets & heterogeneous packages:** splitting the "chip" into core dies, I/O dies, stacked cache (3D V-Cache), GPU/NPU tiles, HBM
 - **Distributed computing:** multiple chips in a motherboard or multiple computers
-- **FPGAs** and **ASICs:** using custom hardware to solve a specific problem
+- **FPGAs** and **ASICs:** using custom hardware to solve a specific problem (today: AI accelerators with tensor cores/TPUs)
 
 ----
 
