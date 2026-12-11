@@ -1,0 +1,79 @@
+name: Deploy Hugo site to GitHub Pages
+
+on:
+  push:
+    branches: ["master"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: "pages"
+  cancel-in-progress: false
+
+defaults:
+  run:
+    shell: bash
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    env:
+      HUGO_VERSION: "0.102.0"
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          # themes/reveal-hugo is a git submodule
+          submodules: recursive
+      - name: Set up Hugo
+        uses: peaceiris/actions-hugo@v3
+        with:
+          hugo-version: ${{ env.HUGO_VERSION }}
+          extended: true
+      - name: Build with Hugo
+        env:
+          HUGO_ENVIRONMENT: production
+          HUGO_ENV: production
+        run: |
+          # config.github-pages.yaml repoints the per-language baseURLs
+          # from *.algorithmica.org to the GitHub Pages subpath. A plain
+          # --baseURL override is not enough: it would not override the
+          # language-specific baseURLs in config.yaml.
+          hugo --gc --minify --config config.yaml,config.github-pages.yaml
+          # Hugo generates no root index.html for this setup (each language
+          # has its own baseURL), so add a redirect to the default language.
+          cat > public/index.html <<'EOF'
+          <!doctype html>
+          <html lang="en">
+          <head>
+          <meta charset="utf-8">
+          <title>Algorithmica</title>
+          <link rel="canonical" href="https://odysseushq.github.io/algorithmica/en/">
+          <meta http-equiv="refresh" content="0; url=./en/">
+          <script>window.location.replace("./en/");</script>
+          </head>
+          <body>
+          <p>Redirecting to <a href="./en/">English</a> · <a href="./ru/">Русский</a></p>
+          </body>
+          </html>
+          EOF
+          touch public/.nojekyll
+      - name: Upload artifact
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: ./public
+
+  deploy:
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    runs-on: ubuntu-latest
+    needs: build
+    steps:
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4

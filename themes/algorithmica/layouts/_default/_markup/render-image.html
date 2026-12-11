@@ -1,4 +1,8 @@
+{{- $destination := .Destination -}}
+{{- if strings.HasPrefix $destination "/" -}}
+  {{- $destination = strings.TrimPrefix "/" $destination | relURL -}}
+{{- end -}}
 <figure>
-  <img src="{{ .Destination | safeURL }}">
+  <img src="{{ $destination | safeURL }}">
   <figcaption>{{ .Text }}</figcaption>
 </figure>

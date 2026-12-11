@@ -1,0 +1,18 @@
+# Overrides for building for GitHub Pages (project site at
+# https://odysseushq.github.io/algorithmica/).
+#
+# config.yaml points each language at its own subdomain
+# (en.algorithmica.org / ru.algorithmica.org), so repoint both languages
+# under the Pages subpath. This file is ignored by plain `hugo` builds
+# (e.g. Netlify); GitHub Actions passes it explicitly:
+#
+#   hugo --gc --minify --config config.yaml,config.github-pages.yaml
+#
+# If this repository is renamed or moved to a custom domain, update the
+# URLs below.
+baseURL: https://odysseushq.github.io/algorithmica/
+languages:
+  en:
+    baseURL: https://odysseushq.github.io/algorithmica/en/
+  ru:
+    baseURL: https://odysseushq.github.io/algorithmica/ru/
